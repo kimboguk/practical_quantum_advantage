@@ -167,6 +167,20 @@ Honest limits: on a system this small, classical selected-CI picks an equally
 good subspace without any quantum computer; whether quantum sampling beats
 classical selection at scale is an open, debated question.
 
+## Part 3 — Lindblad cooling: reaching the ground state without a good initial state (`run_lindblad.py`)
+
+Parts 1–2 leave a condition open: phase estimation returns the exact energy only
+with probability |⟨ψ₀|ψ_init⟩|², so it needs a good initial state. **Lindblad
+(dissipative) cooling** removes that — one ancilla qubit is coupled to the
+molecule through an energy-filtered jump operator that can only *lower* the
+energy, then reset, over and over, until only the ground state is left. Starting
+from the Hartree–Fock determinant it reaches the exact FCI energy far inside
+chemical accuracy near equilibrium — even where HF overlaps the true ground
+state by only 7 % — but in the strongly correlated region the cooling becomes
+very slow, and on this small molecule plain phase estimation from HF is still
+cheaper. Full write-up, method and honest limits in [`LINDBLAD.md`](LINDBLAD.md);
+figure in `figures/lindblad/n2_lindblad.png`.
+
 ## Run
 
 ```bash
@@ -180,5 +194,10 @@ python run_sqd.py --backend ionq_sim   --shots 2000   # IonQ ideal simulator
 python run_sqd.py --backend random     --shots 2000   # control: no circuit
 python run_sqd.py                                     # local Aer (CPU)
 python run_sqd.py --backend ibm_fez_cached [--max-dim 15]   # IBM reference samples
+
+python run_lindblad.py --jumps one    # Part 3: one-body jumps only
+python run_lindblad.py                 # Part 3: one-body + pair jumps
+python plot_lindblad.py                # -> figures/lindblad/n2_lindblad.png
 ```
-Results go to `results/sqd/sqd_<backend>[_dim<N>].csv`.
+Results go to `results/sqd/sqd_<backend>[_dim<N>].csv` (Part 2) and
+`results/lindblad/lindblad_n2_<jumps>.csv` (Part 3).
