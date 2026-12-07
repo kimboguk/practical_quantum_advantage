@@ -174,12 +174,21 @@ with probability |⟨ψ₀|ψ_init⟩|², so it needs a good initial state. **Li
 (dissipative) cooling** removes that — one ancilla qubit is coupled to the
 molecule through an energy-filtered jump operator that can only *lower* the
 energy, then reset, over and over, until only the ground state is left. Starting
-from the Hartree–Fock determinant it reaches the exact FCI energy far inside
-chemical accuracy near equilibrium — even where HF overlaps the true ground
-state by only 7 % — but in the strongly correlated region the cooling becomes
-very slow, and on this small molecule plain phase estimation from HF is still
-cheaper. Full write-up, method and honest limits in [`LINDBLAD.md`](LINDBLAD.md);
-figure in `figures/lindblad/n2_lindblad.png`.
+from the RHF/ROHF determinant it reaches the exact FCI energy far inside chemical
+accuracy near equilibrium — even where HF overlaps the true ground state by only
+a few percent — but in the strongly correlated region the cooling becomes very
+slow, and on these small molecules plain phase estimation from HF is still
+cheaper.
+
+Three molecules in the same 8-orbital (16-qubit) active space, each in a fixed
+spin sector: **N₂** (singlet), **NO** (doublet, ²Π), **O₂** (triplet, ³Σg⁻).
+Cooling reaches FCI inside chemical accuracy for N₂ to 2.3 Å and O₂ to 2.5 Å; it
+stalls in the strongly stretched region where one-body jumps can no longer reach
+the ground state (N₂ beyond 2.3 Å, NO beyond 1.7 Å), and electron-pair jumps
+help but do not fully fix it. Full write-up, per-molecule tables and honest
+limits in [`LINDBLAD.md`](LINDBLAD.md); figures
+`figures/lindblad/n2_lindblad.png` (N₂) and `figures/lindblad/no_o2_lindblad.png`
+(NO, O₂).
 
 ## Run
 
@@ -195,9 +204,9 @@ python run_sqd.py --backend random     --shots 2000   # control: no circuit
 python run_sqd.py                                     # local Aer (CPU)
 python run_sqd.py --backend ibm_fez_cached [--max-dim 15]   # IBM reference samples
 
-python run_lindblad.py --jumps one    # Part 3: one-body jumps only
-python run_lindblad.py                 # Part 3: one-body + pair jumps
-python plot_lindblad.py                # -> figures/lindblad/n2_lindblad.png
+python run_lindblad.py -m n2 --jumps one   # Part 3: molecule n2|no|o2, one-body jumps
+python run_lindblad.py -m o2               # one-body + pair jumps (default)
+python plot_lindblad.py                    # -> figures/lindblad/{n2,no_o2}_lindblad.png
 ```
 Results go to `results/sqd/sqd_<backend>[_dim<N>].csv` (Part 2) and
-`results/lindblad/lindblad_n2_<jumps>.csv` (Part 3).
+`results/lindblad/lindblad_<mol>_<jumps>.csv` (Part 3, mol = n2|no|o2).
